@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-kf4bk*%i76asu$ey&9%b1+h9px^s3o4uc19qc%h_4d0s%5@-6e
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '192.168.10.16']
 
 
 # Application definition
@@ -141,6 +141,7 @@ from corsheaders.defaults import default_headers, default_methods
 CORS_ALLOWED_ORIGINS = [
     "http://localhost:4200",
     "http://127.0.0.1:4200",
+    "http://192.168.10.16:4200",
 ]
 CORS_ALLOW_CREDENTIALS = True
 CORS_ALLOW_METHODS = list(default_methods)                    # GET, POST, PUT, PATCH, DELETE, OPTIONS...
@@ -149,6 +150,7 @@ CORS_ALLOW_HEADERS = list(default_headers)                    # ya incluye "auth
 CSRF_TRUSTED_ORIGINS = [
     "http://localhost:4200",
     "http://127.0.0.1:4200",
+    "http://192.168.10.16:4200",
 ]
 
 # ---------------------------------------------------------------------------

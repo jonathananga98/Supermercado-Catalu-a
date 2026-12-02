@@ -2,6 +2,7 @@
 API para Angular: pedidos (invitado o autenticado) y cuentas de clientes.
 
     POST /api/pedidos/          Crea un pedido y descuenta stock (AllowAny, token opcional)
+    GET  /api/mis-pedidos/      Historial de pedidos del cliente autenticado (con detalle de productos)
     POST /api/auth/registro/    Crea cuenta de cliente y devuelve token
     POST /api/auth/login/       Inicia sesión y devuelve token
     GET  /api/auth/perfil/      Datos del cliente autenticado (valida la sesión guardada)
@@ -341,3 +342,62 @@ def perfil_cliente(request):
 def logout_cliente(request):
     Token.objects.filter(user=request.user).delete()
     return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+# ---------------------------------------------------------------------------
+# Mi cuenta: historial de pedidos del cliente autenticado
+# ---------------------------------------------------------------------------
+MAX_PEDIDOS_HISTORIAL = 200  # tope de seguridad para no devolver respuestas gigantes
+
+
+def _detalle_a_dict(detalle, request):
+    producto = detalle.producto  # puede ser None si el producto se eliminó del catálogo
+    imagen_url = None
+    if producto is not None and producto.imagen:
+        try:
+            imagen_url = request.build_absolute_uri(producto.imagen.url)
+        except ValueError:  # ImageField con nombre pero sin archivo asociado
+            imagen_url = None
+    return {
+        'producto_id': producto.id if producto is not None else None,
+        'nombre_producto': detalle.nombre_producto,
+        'cantidad': detalle.cantidad,
+        'precio_unitario': float(detalle.precio_unitario),
+        'subtotal': float(detalle.subtotal),
+        'stock_actual': producto.stock if producto is not None else None,
+        'imagen_url': imagen_url,
+    }
+
+
+def _pedido_a_dict(pedido, request):
+    return {
+        'pedido_id': pedido.id,
+        'codigo': pedido.codigo,
+        'fecha_creacion': pedido.fecha_creacion.isoformat(),
+        'estado': pedido.estado,
+        'estado_display': pedido.get_estado_display(),
+        'tipo_entrega': pedido.tipo_entrega,
+        'metodo_pago': pedido.metodo_pago,
+        'subtotal': float(pedido.subtotal),
+        'costo_envio': float(pedido.costo_envio),
+        'total': float(pedido.total),
+        'detalles': [_detalle_a_dict(d, request) for d in pedido.detalles.all()],
+    }
+
+
+@api_view(['GET'])
+@authentication_classes([TokenAuthentication])
+@permission_classes([IsAuthenticated])
+def mis_pedidos(request):
+    """
+    GET /api/mis-pedidos/  -> 200 OK  (lista, del más reciente al más antiguo)
+
+    Solo devuelve los pedidos cuyo `usuario` es el cliente autenticado; los pedidos hechos
+    como invitado (usuario = NULL) o por otros clientes nunca aparecen aquí.
+    """
+    pedidos = (
+        Pedido.objects.filter(usuario=request.user)
+        .prefetch_related('detalles__producto')
+        .order_by('-fecha_creacion', '-id')[:MAX_PEDIDOS_HISTORIAL]
+    )
+    return Response([_pedido_a_dict(p, request) for p in pedidos])

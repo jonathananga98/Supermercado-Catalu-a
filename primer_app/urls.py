@@ -21,6 +21,7 @@ urlpatterns = [
     # Pedidos (invitado o autenticado) y cuentas de clientes
     path('api/pedidos/', api_views.crear_pedido, name='api_crear_pedido'),
     path('api/checkout/', api_views.crear_pedido, name='api_checkout'),  # alias retrocompatible
+    path('api/mis-pedidos/', api_views.mis_pedidos, name='api_mis_pedidos'),  # historial del cliente (requiere token)
     path('api/auth/registro/', api_views.registro_cliente, name='api_registro'),
     path('api/auth/login/', api_views.login_cliente, name='api_login'),
     path('api/auth/perfil/', api_views.perfil_cliente, name='api_perfil'),
