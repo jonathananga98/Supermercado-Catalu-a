@@ -25,7 +25,7 @@ SECRET_KEY = 'django-insecure-kf4bk*%i76asu$ey&9%b1+h9px^s3o4uc19qc%h_4d0s%5@-6e
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = ['127.0.0.1', 'localhost', '192.168.10.16']
+ALLOWED_HOSTS = ['*']
 
 
 # Application definition
@@ -44,6 +44,8 @@ INSTALLED_APPS = [
 ]
 
 MIDDLEWARE = [
+    'django.middleware.security.SecurityMiddleware',
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.middleware.security.SecurityMiddleware',
     'corsheaders.middleware.CorsMiddleware',  # debe ir lo más arriba posible
     'django.contrib.sessions.middleware.SessionMiddleware',
@@ -120,6 +122,7 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
 
 STATICFILES_DIRS = [BASE_DIR / 'static']
 
@@ -138,19 +141,17 @@ MEDIA_ROOT = BASE_DIR / 'media'
 # ---------------------------------------------------------------------------
 from corsheaders.defaults import default_headers, default_methods
 
-CORS_ALLOWED_ORIGINS = [
-    "http://localhost:4200",
-    "http://127.0.0.1:4200",
-    "http://192.168.10.16:4200",
-]
+CORS_ALLOW_ALL_ORIGINS = True
 CORS_ALLOW_CREDENTIALS = True
-CORS_ALLOW_METHODS = list(default_methods)                    # GET, POST, PUT, PATCH, DELETE, OPTIONS...
-CORS_ALLOW_HEADERS = list(default_headers)                    # ya incluye "authorization" (Token ...)
+CORS_ALLOW_METHODS = list(default_methods)
+CORS_ALLOW_HEADERS = list(default_headers)
 
 CSRF_TRUSTED_ORIGINS = [
     "http://localhost:4200",
     "http://127.0.0.1:4200",
     "http://192.168.10.16:4200",
+    "https://*.azurestaticapps.net",
+    "https://*.azurewebsites.net",
 ]
 
 # ---------------------------------------------------------------------------
